@@ -1,4 +1,6 @@
-# Company search
+# SahiNaam: company search
+
+*Sahi naam* is Hindi for "right name".
 
 Find any of 600 made-up companies by name, old name or company number, even when the spelling is wrong.
 
@@ -27,7 +29,7 @@ React page  →  GET /api/search  →  server/service.js  →  src/lib (search, 
 
 | Part | Job |
 | --- | --- |
-| `public/data/companies.csv` | The only copy of the data. The API reads it, and the full download link serves it. |
+| `public/data/companies.csv` | The only copy of the data. The API reads it. |
 | `api/` | The two API routes. Vercel runs each as a Node function. |
 | `server/service.js` | Checks request values, then runs the search, filters and sort |
 | `server/http.js` | Methods, errors and caching for the routes |
@@ -37,6 +39,7 @@ React page  →  GET /api/search  →  server/service.js  →  src/lib (search, 
 | `src/lib/search.js` | Finds and scores companies, and explains what it did |
 | `src/lib/filters.js` | Filters, option counts and sorting |
 | `src/lib/urlState.js` | Keeps the search in the address bar, so it can be shared |
+| `src/useRecentSearches.js` | Keeps recent searches on the visitor's own device |
 | `src/useCompanySearch.js` | Calls the API and cancels searches that are out of date |
 | `src/App.jsx` | Switches between the welcome page and results |
 | `src/components/` | What people see |
@@ -51,12 +54,13 @@ Nothing in `src/lib/` uses React or HTTP, so the tests run it directly. A databa
 3. **Sound-alikes count as close:** ph/f, w/v, ee/i, and doubled letters.
 4. **Words may be split or joined:** `blue peak` finds Bluepeak.
 5. **Private, Limited and India only affect the order.** `Pvt` and `Ltd` are understood. Every other word must match.
-6. **State and year can be typed too:** `kaveriya trading karnataka`.
+6. **State, status and year can be typed too:** `active chemicals in karnataka`. Everyday words such as "in" and "companies" are ignored.
 
 ## Choices worth knowing
 
 - **Guesses are always labelled.** A corrected spelling says so. A company number that is only close says "No exact match", because the wrong company is worse than no company.
 - **Shared names are flagged.** The list has 424 different names for 600 companies, and some namesakes are in the same state. Each result therefore shows number, state, date, capital and status.
+- **Companies can be compared.** Pick up to three to see them side by side, with the differences highlighted.
 - **No match means no match.** Searching for "Tata Steels" does not return every steel company. It explains which word was unknown and offers one that works.
 
 - **Motion explains, then gets out of the way.** The folder shows what kinds of search work. It can be paused, and all motion is off for people who ask their device for less.

@@ -3,12 +3,10 @@ import { EXAMPLES } from '../lib/examples.js';
 import { StatusBadge } from './Status.jsx';
 
 const TURN = 4800;
-const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A folder that hands over the right company for each kind of imperfect search. */
-export function FolderDemo({ onTry }) {
+export function FolderDemo({ playing, onPlaying, onTry }) {
   const [current, setCurrent] = useState(0);
-  const [playing, setPlaying] = useState(() => !prefersStill());
   const [held, setHeld] = useState(false); // Paused while someone points at it or tabs into it.
 
   useEffect(() => {
@@ -40,14 +38,14 @@ export function FolderDemo({ onTry }) {
       <div className="folder-front">
         <div className="folder-labels">
           {EXAMPLES.map(({ label }, i) => (
-            <button key={label} type="button" aria-pressed={i === current} onClick={() => { setCurrent(i); setPlaying(false); }}>
+            <button key={label} type="button" aria-pressed={i === current} onClick={() => { setCurrent(i); onPlaying(false); }}>
               {label}
             </button>
           ))}
         </div>
-        <button type="button" className="play" onClick={() => setPlaying(!playing)}>
+        <button type="button" className="play" onClick={() => onPlaying(!playing)}>
           <svg viewBox="0 0 16 16" aria-hidden="true">{playing ? <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /> : <path d="m4 2 10 6-10 6z" />}</svg>
-          <span className="visually-hidden">{playing ? 'Pause examples' : 'Play examples'}</span>
+          <span className="visually-hidden">{playing ? 'Pause animation' : 'Play animation'}</span>
         </button>
       </div>
     </section>
