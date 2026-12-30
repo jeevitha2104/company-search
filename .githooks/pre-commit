@@ -1,0 +1,10 @@
+#!/bin/sh
+# Reminder only: it never blocks a commit.
+changed=$(git diff --cached --name-only)
+if echo "$changed" | grep -qE '^(src/.*\.(jsx|css)|index\.html)$' && ! echo "$changed" | grep -q '^progress/.*\.png$'; then
+  echo ""
+  echo "  REMINDER: the site's look may have changed. Take a snapshot of the hero page,"
+  echo "  save it as progress/v<number>-<short-name>.png, and add it to progress/README.md."
+  echo ""
+fi
+exit 0
