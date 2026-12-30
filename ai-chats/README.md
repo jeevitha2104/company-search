@@ -1,5 +1,6 @@
 # AI chats
 
-How this site was built with Claude Code, one file per chat.
+The AI chats used to build this site, one file per chat.
 
-- [2026-12-30-chat-1.md](2026-12-30-chat-1.md): 40 messages from me
+- [2026-12-30-chat-1.md](2026-12-30-chat-1.md): 41 messages from me
+- [ChatGPT: FileSure company overview and first prompts](<ChatGPT-FileSure Company Overview-20261230-1843.md>): exported with ChatGPT Exporter, unchanged
