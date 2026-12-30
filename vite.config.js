@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 const api = {
   name: 'local-api',
   async configureServer(server) {
-    for (const name of ['search', 'export']) {
+    for (const name of ['search', 'export', 'check']) {
       const { default: handler } = await import(`./api/${name}.js`);
       server.middlewares.use(`/api/${name}`, handler);
     }

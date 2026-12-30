@@ -1,6 +1,7 @@
 // Answers search requests. Knows the data and the search rules, but nothing about HTTP.
 
 import { readFileSync } from 'node:fs';
+import { MAX_ENTRIES, checkEntry } from '../src/lib/checkList.js';
 import { readCompanies, toCsv } from '../src/lib/companies.js';
 import { STATES, STATUSES, SORTS, applyFilters, countOptions, sortMatches } from '../src/lib/filters.js';
 import { createSearch } from '../src/lib/search.js';
@@ -45,3 +46,10 @@ export function searchCompanies(request) {
 }
 
 export const exportCompanies = (request) => toCsv(run(request).visible.map(({ company }) => company));
+
+/** Returns null when the list itself is not usable. */
+export function checkCompanies(entries) {
+  if (!Array.isArray(entries) || !entries.length || entries.length > MAX_ENTRIES) return null;
+  if (!entries.every((entry) => typeof entry === 'string')) return null;
+  return { results: entries.map((entry) => checkEntry(search, entry)) };
+}

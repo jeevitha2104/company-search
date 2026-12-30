@@ -10,7 +10,7 @@ const Skeleton = () => (
   </div>
 );
 
-export function ResultsPanel({ ref, view, answer, onChange, onSearch }) {
+export function ResultsPanel({ ref, view, answer, compared, onCompare, onChange, onSearch }) {
   const { found, failed, loading, retry } = answer;
   // Coming from the home view, the answer on hand is the whole list, not this search.
   const waiting = !failed && (!found || (loading && found.mode === 'browse' && view.query.trim()));
@@ -34,6 +34,8 @@ export function ResultsPanel({ ref, view, answer, onChange, onSearch }) {
         <Results
           found={found}
           sort={view.sort}
+          compared={compared}
+          onCompare={onCompare}
           onSort={(sort) => onChange({ sort })}
           onMore={() => onChange({ limit: found.results.length + PAGE_SIZE })}
         />

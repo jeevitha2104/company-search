@@ -11,15 +11,17 @@ export function useView() {
   const change = useCallback((changes) => setView((old) => ({ ...old, limit: PAGE_SIZE, ...changes })), []);
 
   useEffect(() => {
-    // Wait for a pause in typing: browsers limit how often the address may change.
-    const timer = setTimeout(() => {
-      const next = writeView(view);
-      if (next !== window.location.search) {
-        // Leaving the welcome page or returning to it is a step the Back button can undo.
-        const leaps = !window.location.search || isHome(view);
-        window.history[leaps ? 'pushState' : 'replaceState'](null, '', next || window.location.pathname);
-      }
-    }, 250);
+    const next = writeView(view);
+    const now = window.location.search;
+    if (next === now) return undefined;
+    const go = (method) => window.history[method](null, '', next || window.location.pathname);
+
+    // Moving between pages is a step the Back button can undo, so record it at once.
+    const onListPage = now.includes('check=');
+    if (!now || isHome(view) || view.check !== onListPage) { go('pushState'); return undefined; }
+
+    // Within a search, wait for a pause in typing: browsers limit how often the address may change.
+    const timer = setTimeout(() => go('replaceState'), 250);
     return () => clearTimeout(timer);
   }, [view]);
 
@@ -37,6 +39,7 @@ export function useSearch(view) {
   const [answer, setAnswer] = useState({ found: null, failed: false });
   const [attempt, setAttempt] = useState(0);
   const params = new URLSearchParams(writeView(view));
+  params.delete('check'); // The list check has its own request.
   params.set('limit', view.limit);
   const url = `/api/search?${params}`;
   const [settled, setSettled] = useState('');

@@ -20,3 +20,40 @@ export function route(respond) {
     }
   };
 }
+
+const MAX_BODY = 100_000;
+
+/** Wrap a function of a JSON body into a handler. It returns null to refuse the input. */
+export function postRoute(respond) {
+  return async (req, res) => {
+    const send = (code, value) => {
+      res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(value));
+    };
+    if (req.method !== 'POST') {
+      res.writeHead(405, { Allow: 'POST' }).end();
+      return;
+    }
+    let body;
+    try {
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > MAX_BODY) { send(413, { error: 'List is too large' }); return; }
+        chunks.push(chunk);
+      }
+      body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    } catch {
+      send(400, { error: 'Expected JSON' });
+      return;
+    }
+    try {
+      const answer = body && typeof body === 'object' ? respond(body) : null;
+      send(answer ? 200 : 400, answer ?? { error: 'Expected a list of names or numbers' });
+    } catch (error) {
+      console.error(error);
+      send(500, { error: 'Check failed' });
+    }
+  };
+}

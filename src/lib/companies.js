@@ -52,10 +52,18 @@ export function readCompanies(text) {
   return companies;
 }
 
+/** Rows of text to CSV. A leading = + - or @ is defused so spreadsheets don't run it as a formula. */
+export function csvText(rows) {
+  const cell = (value) => {
+    const safe = /^[=+\-@\t]/.test(value) ? `'${value}` : value;
+    return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  };
+  return `${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+}
+
 /** Write companies in the same columns as the source file. */
 export function toCsv(companies) {
-  const quote = (value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
-  const lines = companies.map((c) =>
-    [c.number, c.name, c.oldName, c.state, c.incorporated, c.status, String(c.capital)].map(quote).join(','));
-  return `${[COLUMNS.join(','), ...lines].join('\r\n')}\r\n`;
+  return csvText([
+    COLUMNS, ...companies.map((c) => [c.number, c.name, c.oldName, c.state, c.incorporated, c.status, String(c.capital)]),
+  ]);
 }

@@ -6,10 +6,11 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import checkHandler from '../api/check.js';
 import exportHandler from '../api/export.js';
 import searchHandler from '../api/search.js';
 
-const routes = { '/api/search': searchHandler, '/api/export': exportHandler };
+const routes = { '/api/search': searchHandler, '/api/export': exportHandler, '/api/check': checkHandler };
 const root = fileURLToPath(new URL('../dist', import.meta.url));
 const { headers } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 const types = {

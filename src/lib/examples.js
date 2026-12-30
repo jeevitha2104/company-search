@@ -1,15 +1,11 @@
-// Real searches shown in the hero. A test checks that each one finds its company.
+// Searches offered on the first screen. A test checks that each one finds its company.
 export const EXAMPLES = [
-  {
-    label: 'Wrong spelling', query: 'vasundara chemicals', number: 'U83597KA1990PTC155485',
-    name: ['Vasund', 'hra', ' Chemicals Private Limited'], detail: 'Karnataka, since 1990',
-  },
-  {
-    label: 'Old name', query: 'Everline Foods', number: 'U91543WB1991PTC100411',
-    name: ['Quillon Agro India', '', ' Private Limited'], detail: 'Used to be Everline Foods Pvt Ltd',
-  },
-  {
-    label: 'Part of a number', query: '100137', number: 'U26441RJ1988PLC100137',
-    name: ['Bluepeak Infra', '', ' India Limited'], detail: 'Number ends in 100137',
-  },
+  { kind: 'misspelt name', query: 'vasundara chemicals', number: 'U83597KA1990PTC155485' },
+  { kind: 'old name', query: 'Everline Foods', number: 'U91543WB1991PTC100411' },
+  { kind: 'last 6 digits', query: '100137', number: 'U26441RJ1988PLC100137' },
 ];
+
+export const SAMPLE_LIST = [
+  'Quillon Agro India Pvt Ltd', 'U26441RJ1988PLC100137', 'Aarohan Agro Limited',
+  'vasundara chemicals', 'Everline Foods Pvt Ltd', 'Sunrise Exports',
+].join('\n');

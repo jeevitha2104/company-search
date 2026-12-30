@@ -76,6 +76,17 @@ test('state and year narrow a name', () => {
   assert.equal(ranked('kaveriya trading 2011')[0].number, 'U66002MH2011PTC161650');
 });
 
+test('everyday phrasing works', () => {
+  assert.ok(ranked('companies in kerala').length === 52);
+  assert.ok(ranked('active chemicals in karnataka').every((c) => c.status === 'Active' && c.state === 'Karnataka' && `${c.name} ${c.oldName}`.includes('Chemicals')));
+  assert.ok(ranked('active chemicals in karnataka').length > 0);
+  const struck = ranked('struck off kaveriya');
+  assert.ok(struck.length > 0 && struck.every((c) => c.status === 'Strike Off' && `${c.name} ${c.oldName}`.includes('Kaveriya')));
+  assert.ok(ranked('chemicals tamilnadu').every((c) => c.state === 'Tamil Nadu') && ranked('chemicals tamilnadu').length > 0);
+  assert.equal(search('company').mode, 'browse');
+  assert.ok(ranked('in').length < 600, 'a word being typed is still searched');
+});
+
 test('company numbers survive spaces, prefixes, fragments and mistakes', () => {
   const number = 'U26441RJ1988PLC100137';
   for (const query of ['CIN: u26441 rj 1988 plc 100137', '100137', 'U26441RJ', `Bluepeak ${number}`]) {
