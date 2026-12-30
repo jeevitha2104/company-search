@@ -34,7 +34,7 @@ export function ResultsPanel({ ref, filters, view, answer, compared, onCompare, 
       <div className="results-head">
         {!waiting && found?.visibleCount > 0 && <ResultsTitle found={found} />}
         <div className="toolbar">
-          {filters}
+          {!failed && filters}
           {!waiting && found?.visibleCount > 0 && <ResultTools found={found} sort={view.sort} onSort={(sort) => onChange({ sort })} />}
         </div>
       </div>

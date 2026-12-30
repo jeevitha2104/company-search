@@ -4,7 +4,6 @@ import { createServer } from 'node:http';
 import searchHandler from '../api/search.js';
 import exportHandler from '../api/export.js';
 import { readCompanies } from '../src/lib/companies.js';
-import { EXAMPLES } from '../src/lib/examples.js';
 import { STATES, STATUSES } from '../src/lib/filters.js';
 import { exportCompanies, readRequest, searchCompanies } from '../server/service.js';
 
@@ -20,7 +19,23 @@ test('the filter options are exactly the ones in the data', () => {
   assert.deepEqual([...new Set(companies.map((c) => c.status))].sort(), [...STATUSES].sort());
 });
 
-test('every example on the welcome page finds the company it shows', () => {
+// Real searches a visitor might type: each must find its company.
+const EXAMPLES = [
+  {
+    label: 'Wrong spelling', query: 'vasundara chemicals', number: 'U83597KA1990PTC155485',
+    name: ['Vasund', 'hra', ' Chemicals Private Limited'], detail: 'Karnataka, since 1990',
+  },
+  {
+    label: 'Old name', query: 'Everline Foods', number: 'U91543WB1991PTC100411',
+    name: ['Quillon Agro India', '', ' Private Limited'], detail: 'Used to be Everline Foods Pvt Ltd',
+  },
+  {
+    label: 'Part of a number', query: '100137', number: 'U26441RJ1988PLC100137',
+    name: ['Bluepeak Infra', '', ' India Limited'], detail: 'Number ends in 100137',
+  },
+];
+
+test('example searches find the right company', () => {
   for (const { query, number, name } of EXAMPLES) {
     const { results } = searchCompanies(readRequest(new URLSearchParams({ q: query })));
     const match = results.find(({ company }) => company.number === number);

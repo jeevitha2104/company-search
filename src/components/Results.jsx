@@ -77,7 +77,7 @@ export function Results({ found, compared, onCompare, onMore }) {
         <div className="register-head" aria-hidden="true">
           <span>Company</span><span>Company number</span><span>State</span><span>Incorporated</span><span>Capital</span><span>Status</span><span />
         </div>
-        <ol className="cards">
+        <ol>
         {results.map((match, i) => (
           <CompanyCard
             key={match.company.number}

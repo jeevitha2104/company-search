@@ -3,5 +3,6 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/mona-sans/standard.css';
 import './styles.css';
 import App from './App.jsx';
+import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 
-createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')).render(<StrictMode><ErrorBoundary><App /></ErrorBoundary></StrictMode>);

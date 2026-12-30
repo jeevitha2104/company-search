@@ -43,9 +43,14 @@ export function useSearch(view) {
 
   useEffect(() => {
     const controller = new AbortController();
+    let giveUp;
     const timer = setTimeout(async () => {
+      // A plain timer rather than AbortSignal.any, which older phones do not have.
+      const request = new AbortController();
+      controller.signal.addEventListener('abort', () => request.abort());
+      giveUp = setTimeout(() => request.abort(), 10000);
       try {
-        const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) });
+        const response = await fetch(url, { signal: request.signal });
         if (!response.ok) throw new Error(`Search returned ${response.status}`);
         const found = await response.json();
         setAnswer({ found, failed: false });
@@ -55,6 +60,8 @@ export function useSearch(view) {
         console.error(error);
         setAnswer({ found: null, failed: true });
         setSettled(url);
+      } finally {
+        clearTimeout(giveUp);
       }
     }, TYPING_PAUSE);
     return () => { clearTimeout(timer); controller.abort(); };

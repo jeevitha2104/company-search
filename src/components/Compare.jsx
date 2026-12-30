@@ -5,7 +5,7 @@ import { StatusBadge } from './Status.jsx';
 export const MAX_COMPARED = 3;
 
 const ROWS = [
-  { label: 'Company number', read: (c) => c.number, className: 'number' },
+  { label: 'Company number', read: (c) => c.number, show: (c) => <>{c.number.slice(0, 12)}<wbr />{c.number.slice(12)}</>, className: 'number' },
   { label: 'Status', read: (c) => c.status, show: (c) => <StatusBadge status={c.status} /> },
   { label: 'State', read: (c) => c.state },
   { label: 'Incorporated', read: (c) => formatDate(c.incorporated) },

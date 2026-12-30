@@ -25,7 +25,7 @@ function CopyButton({ number }) {
     <button type="button" className={message === 'Copied' ? 'copy done' : 'copy'} title={message || 'Copy number'} onClick={copy}>
       {message === 'Copied' ? <CheckIcon /> : <CopyIcon />}
       <span className="visually-hidden">Copy company number {number}</span>
-      <span className="visually-hidden" aria-live="polite">{message}</span>
+      <span className={message && message !== 'Copied' ? 'copy-failed' : 'visually-hidden'} aria-live="polite">{message}</span>
     </button>
   );
 }
