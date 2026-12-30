@@ -1,6 +1,6 @@
 export const Footer = () => (
   <footer>
-    <p>This is sample data. All the companies here are made up.</p>
-    <p>Built with React and Node.js.</p>
+    <p>All the companies here are made up.</p>
+    <a href="/data/companies.csv" download="companies.csv">Download the company list (CSV)</a>
   </footer>
 );

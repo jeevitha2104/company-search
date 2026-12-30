@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { plural, shorten } from '../lib/format.js';
 import { writeView } from '../lib/urlState.js';
 import { PAGE_SIZE } from '../useCompanySearch.js';
+import { MAX_COMPARED } from './Compare.jsx';
 import { CompanyCard } from './CompanyCard.jsx';
 
 function headingFor({ mode, query, approximate }, count, filtered) {
@@ -10,7 +11,7 @@ function headingFor({ mode, query, approximate }, count, filtered) {
   return `${plural(count, 'match', 'matches')} for “${shorten(query)}”`;
 }
 
-export function Results({ found, sort, onSort, onMore }) {
+export function Results({ found, sort, compared, onCompare, onSort, onMore }) {
   const { results, visibleCount } = found;
   const remaining = visibleCount - results.length;
   const focusNext = useRef(null);
@@ -60,11 +61,23 @@ export function Results({ found, sort, onSort, onMore }) {
           )}
         </div>
       </div>
-      <ol className="cards">
+      <div className="register">
+        <div className="register-head" aria-hidden="true">
+          <span>Company</span><span>Company number</span><span>State</span><span>Incorporated</span><span>Capital</span><span>Status</span><span />
+        </div>
+        <ol className="cards">
         {results.map((match, i) => (
-          <CompanyCard key={match.company.number} index={i} match={match} number={found.approximate ? '' : found.number} />
+          <CompanyCard
+            key={match.company.number}
+            index={i}
+            match={match}
+            picked={compared.some(({ number }) => number === match.company.number)}
+            full={compared.length >= MAX_COMPARED}
+            onCompare={onCompare}
+            number={found.approximate ? '' : found.number} />
         ))}
       </ol>
+      </div>
       {remaining > 0 && (
         <div className="more">
           <button type="button" className="button" onClick={() => { focusNext.current = results.length; onMore(); }}>Show {Math.min(PAGE_SIZE, remaining)} more</button>

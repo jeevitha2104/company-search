@@ -28,22 +28,26 @@ function CopyButton({ number }) {
   );
 }
 
-export function CompanyCard({ index, match, number }) {
+export function CompanyCard({ index, match, number, picked, full, onCompare }) {
   const { company, matchedOn } = match;
   const terms = new Set(match.terms);
   const none = new Set();
   const twins = company.sameNameCount - 1;
   return (
-    <li className="card" id={`result-${index}`} tabIndex={-1} style={{ '--i': index % 20 }}>
-      <div className="card-head">
+    <li className={picked ? 'card picked' : 'card'} id={`result-${index}`} tabIndex={-1} style={{ '--i': index % 20 }}>
+      <div className="who">
         <h3><Marked pieces={markWords(company.name, matchedOn === 'name' ? terms : none)} /></h3>
-        <StatusBadge status={company.status} />
+        {company.oldName && (
+          <p className="old-name">
+            Old name: <Marked pieces={markWords(company.oldName, matchedOn === 'oldName' ? terms : none)} />
+          </p>
+        )}
+        {twins > 0 && (
+          <p className="twins" title="Check the number, state and year before you choose.">
+            Same name as {twins === 1 ? '1 other' : `${twins} others`}
+          </p>
+        )}
       </div>
-      {company.oldName && (
-        <p className="old-name">
-          Old name: <Marked pieces={markWords(company.oldName, matchedOn === 'oldName' ? terms : none)} />
-        </p>
-      )}
       <dl>
         <div className="fact-number">
           <dt>Company number</dt>
@@ -53,11 +57,12 @@ export function CompanyCard({ index, match, number }) {
         <div><dt>Incorporated</dt><dd><time dateTime={company.incorporated}>{formatDate(company.incorporated)}</time></dd></div>
         <div><dt>Paid-up capital</dt><dd title={formatRupees(company.capital)}>{formatCapital(company.capital)}</dd></div>
       </dl>
-      {twins > 0 && (
-        <p className="twins">
-          {twins === 1 ? 'Another company has' : `${twins} other companies have`} this exact name. Check the company number.
-        </p>
-      )}
+      <StatusBadge status={company.status} />
+      <label className="compare-pick">
+        <input type="checkbox" checked={picked} disabled={full && !picked} onChange={() => onCompare(company)} />
+        <span aria-hidden="true">Compare</span>
+        <span className="visually-hidden">Compare {company.name}, {company.state}{full && !picked ? ' (3 at most)' : ''}</span>
+      </label>
     </li>
   );
 }

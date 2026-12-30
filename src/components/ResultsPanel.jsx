@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { PAGE_SIZE } from '../useCompanySearch.js';
 import { NoResults } from './NoResults.jsx';
 import { Results } from './Results.jsx';
@@ -10,10 +10,18 @@ const Skeleton = () => (
   </div>
 );
 
-export function ResultsPanel({ ref, view, answer, onChange, onSearch }) {
+export function ResultsPanel({ ref, view, answer, compared, onCompare, onChange, onSearch }) {
   const { found, failed, loading, retry } = answer;
   // Coming from the home view, the answer on hand is the whole list, not this search.
   const waiting = !failed && (!found || (loading && found.mode === 'browse' && view.query.trim()));
+
+  // Only worth saying if the answer takes a moment.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) { setSlow(false); return undefined; }
+    const timer = setTimeout(() => setSlow(true), 600);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   // Someone who scrolled down and searches again should see the new results from the top.
   useEffect(() => {
@@ -29,11 +37,14 @@ export function ResultsPanel({ ref, view, answer, onChange, onSearch }) {
           <button type="button" className="button" onClick={retry} disabled={loading}>Try again</button>
         </div>
       )}
+      {slow && !waiting && <p className="searching-note" role="status">Searching… the list below is from your last search.</p>}
       {waiting && <Skeleton />}
       {!waiting && found?.visibleCount > 0 && (
         <Results
           found={found}
           sort={view.sort}
+          compared={compared}
+          onCompare={onCompare}
           onSort={(sort) => onChange({ sort })}
           onMore={() => onChange({ limit: found.results.length + PAGE_SIZE })}
         />
