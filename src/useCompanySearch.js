@@ -45,7 +45,7 @@ export function useSearch(view) {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(url, { signal: controller.signal });
+        const response = await fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]) });
         if (!response.ok) throw new Error(`Search returned ${response.status}`);
         const found = await response.json();
         setAnswer({ found, failed: false });

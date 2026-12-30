@@ -10,7 +10,12 @@ const ALIASES = { pvt: 'private', pv: 'private', prv: 'private', ltd: 'limited',
 // Words almost every company has. They affect the order of results, never whether one appears.
 const GENERIC = new Set(['private', 'limited', 'india']);
 // Words people add that are not in any registered name here.
-const IGNORED = new Set(['and', 'the', 'of', 'co', 'company', 'corp', 'inc', 'llp']);
+const IGNORED = new Set([
+  'and', 'the', 'of', 'in', 'at', 'from', 'for', 'with', 'all', 'list', 'find', 'search', 'named', 'called',
+  'co', 'company', 'companies', 'corp', 'inc', 'llp',
+]);
+// Everyday words for the register's own statuses.
+const STATUS_ALIASES = { struck: 'strike', closed: 'strike', liquidated: 'liquidation', merged: 'amalgamated' };
 
 const FULL_NUMBER = /[A-Z]\d{5}[A-Z]{2}\d{4}[A-Z]{3}\d{6}/;
 const LOOKALIKES = { O: '0', I: '1', L: '1', S: '5', B: '8', Z: '2' };
@@ -60,13 +65,17 @@ function resolveWord(typed, vocabulary) {
 export function createSearch(companies) {
   const vocabulary = new Set();
   const stateWords = new Set();
+  const statusWords = new Set();
   const index = companies.map((company) => {
     const name = wordsOf(company.name).map(canonical);
     const oldName = wordsOf(company.oldName).map(canonical);
-    const state = wordsOf(company.state);
+    // "Tamil Nadu" is often typed as one word.
+    const state = [...new Set([...wordsOf(company.state), normalise(company.state).replaceAll(' ', '')])];
+    const status = wordsOf(company.status);
     for (const word of [...name, ...oldName]) vocabulary.add(word);
     for (const word of state) stateWords.add(word);
-    return { company, name, oldName, state, year: company.incorporated.slice(0, 4) };
+    for (const word of status) statusWords.add(word);
+    return { company, name, oldName, state, status, year: company.incorporated.slice(0, 4) };
   });
 
   const cache = new Map();
@@ -77,6 +86,10 @@ export function createSearch(companies) {
     }
     return cache.get(word);
   };
+  const statusFor = (word) => {
+    const known = Object.hasOwn(STATUS_ALIASES, word) ? STATUS_ALIASES[word] : word;
+    return statusWords.has(known) ? known : null;
+  };
   const isExact = (word) => resolve(word)[0]?.kind === 'exact';
 
   /** "blue peak" → "bluepeak" */
@@ -84,10 +97,11 @@ export function createSearch(companies) {
     const result = [];
     for (let i = 0; i < words.length; i++) {
       const [a, b] = [words[i], words[i + 1]];
-      if (b && !(isExact(a) && isExact(b))) {
+      const standsAlone = (word) => isExact(word) || statusFor(word) || stateWords.has(word);
+      if (b && !(standsAlone(a) && standsAlone(b))) {
         const joined = resolve(a + b)[0];
         const certain = joined && joined.kind !== 'fuzzy';
-        const likely = joined && !isExact(a) && (!resolve(a).length || !resolve(b).length);
+        const likely = joined && !standsAlone(a) && !standsAlone(b) && (!resolve(a).length || !resolve(b).length);
         if (certain || likely) { result.push(a + b); i++; continue; }
       }
       result.push(a);
@@ -125,6 +139,7 @@ export function createSearch(companies) {
         matches,
         terms: new Map(matches.map((match) => [match.term, match.score])),
         states,
+        status: statusFor(word),
         year: /^(19|20)\d\d$/.test(word) ? word : null,
         generic: matches.length > 0 && GENERIC.has(matches[0].term),
       };
@@ -150,13 +165,14 @@ export function createSearch(companies) {
       }
       if (bestWord) { used.add(bestWord); usedName = true; }
       else if (token.states.some((state) => entry.state.includes(state))) best = 0.7;
+      else if (token.status && entry.status.includes(token.status)) best = 0.7;
       else if (token.year === entry.year) best = 0.7;
       if (!best && !token.generic) return null;
       const importance = token.generic ? 0.1 : 1;
       score += best * importance;
       weight += importance;
     }
-    // An old name must match by its own words, not only by the company's state or year.
+    // An old name must match by its own words, not only by the company's state, status or year.
     if (field === 'oldName' && !usedName) return null;
     // Extra words make a name a looser match. Nobody types "Private Limited", so those are free.
     const extra = words.filter((word) => !used.has(word) && word !== 'private' && word !== 'limited');
@@ -230,7 +246,9 @@ export function createSearch(companies) {
       query, mode: 'name', matches: [], truncated: trimmed.length > MAX_QUERY_LENGTH,
       corrections: [], unknown: [], suggestions: [], approximate: false, number: '',
     };
-    if (!query) {
+    const words = wordsOf(query);
+    const saysNothing = words.length > 0 && words.every((word) => IGNORED.has(word) && !resolve(word).length);
+    if (!query || saysNothing) {
       result.mode = 'browse';
       result.matches = companies.map((company) => ({ company, score: 0, matchedOn: null, terms: new Set() }));
       return result;
@@ -243,10 +261,10 @@ export function createSearch(companies) {
     const { tokens, matches } = searchNames(query);
     result.matches = matches;
     result.corrections = tokens
-      .filter((token) => token.matches[0]?.kind === 'fuzzy' && !token.states.length)
+      .filter((token) => token.matches[0]?.kind === 'fuzzy' && !token.states.length && !token.status)
       .map((token) => ({ from: token.word, to: token.matches[0].term }));
     if (!matches.length) {
-      const known = (token) => token.matches.length || token.states.length || token.year;
+      const known = (token) => token.matches.length || token.states.length || token.status || token.year;
       result.unknown = tokens.filter((token) => !known(token)).map((token) => token.word);
       result.suggestions = tokens
         .filter((token) => token.matches.length && !token.generic)

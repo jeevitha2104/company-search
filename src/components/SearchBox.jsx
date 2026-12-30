@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MAX_QUERY_LENGTH } from '../lib/search.js';
 
-export function SearchBox({ inputRef, query, loading, onChange, onSubmit, onBrowse }) {
+export function SearchBox({ inputRef, placeholder, query, loading, onChange, onSubmit, onBrowse }) {
   const [askedForNothing, setAskedForNothing] = useState(false);
   const truncated = query.trim().length > MAX_QUERY_LENGTH;
   const empty = askedForNothing && !query.trim();
@@ -32,7 +32,7 @@ export function SearchBox({ inputRef, query, loading, onChange, onSubmit, onBrow
           autoCorrect="off"
           autoCapitalize="none"
           spellCheck="false"
-          placeholder="Name or number"
+          placeholder={placeholder}
           value={query}
           aria-describedby="query-note"
           onChange={(event) => { setAskedForNothing(false); onChange(event.target.value); }}
