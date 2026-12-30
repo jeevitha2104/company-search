@@ -1,6 +1,6 @@
 # Company Search
 
-**Live site:** https://company-search-khaki.vercel.app
+**Live site:** https://company-searcher-app.vercel.app
 
 Find any of 600 made-up companies by name, old name or company number, even when the spelling is wrong.
 
